@@ -1,0 +1,1925 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KERA | المنصة الأكاديمية التفاعلية للطب التجميلي والليزر</title>
+    <meta name="description" content="منصة KERA التعليمية الأكاديمية لفيزياء الليزر وتشريح الجلد - نموذج ثلاثي الأبعاد تفاعلي للأنسجة وأجهزة الليزر المناسبة.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Three.js & Loaders -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+
+    <style>
+        /* ==========================================================================
+           KERA Design System - Minimalist Academic & Medical Aesthetic
+           ========================================================================== */
+        :root {
+            --bg-main: #F8F9FA;
+            --bg-card: #FFFFFF;
+            --bg-subtle: #F1F3F5;
+            
+            --text-primary: #1A1D20;
+            --text-secondary: #5A626A;
+            --text-muted: #868E96;
+            
+            --brand-primary: #0F4C81; /* Medical Indigo/Teal */
+            --brand-accent: #2B6CB0;
+            --brand-light: rgba(15, 76, 129, 0.08);
+            --brand-border: rgba(15, 76, 129, 0.2);
+            
+            --border-color: #E9ECEF;
+            --border-hover: #CED4DA;
+            
+            --font-logo: 'Playfair Display', serif;
+            --font-arabic: 'Tajawal', sans-serif;
+            --font-sans: 'Plus Jakarta Sans', sans-serif;
+            
+            --shadow-subtle: 0 4px 20px rgba(0, 0, 0, 0.04);
+            --radius-sm: 6px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            
+            --transition-smooth: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: var(--font-arabic), var(--font-sans);
+            line-height: 1.6;
+        }
+
+        .kera-app {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Navigation */
+        .kera-header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 72px;
+            z-index: 10;
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(248, 249, 250, 0.9);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .kera-brand {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .kera-logo {
+            font-family: var(--font-logo);
+            font-size: 2.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: 2px;
+            line-height: 1;
+        }
+
+        .kera-subtitle {
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            letter-spacing: 0.5px;
+            padding-right: 12px;
+            border-right: 2px solid var(--brand-primary);
+        }
+
+        .kera-header-tools {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .kera-btn {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-family: var(--font-arabic);
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition-smooth);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .kera-btn:hover {
+            background: var(--bg-subtle);
+            border-color: var(--border-hover);
+            color: var(--brand-primary);
+        }
+
+        .kera-btn-primary {
+            background: var(--brand-primary);
+            color: #FFFFFF;
+            border-color: var(--brand-primary);
+        }
+
+        .kera-btn-primary:hover {
+            background: var(--brand-accent);
+            color: #FFFFFF;
+        }
+
+        /* 3D Canvas Container */
+        .kera-viewport {
+            flex: 1;
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 40%, #FFFFFF 0%, #F1F3F5 100%);
+            cursor: grab;
+        }
+
+        .kera-viewport:active {
+            cursor: grabbing;
+        }
+
+        #kera-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* On-Screen Guidance Hint */
+        .kera-hint-overlay {
+            position: absolute;
+            top: 90px;
+            right: 2rem;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border-color);
+            padding: 10px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            pointer-events: none;
+            box-shadow: var(--shadow-subtle);
+        }
+
+        .kera-hint-pulse {
+            width: 8px;
+            height: 8px;
+            background-color: var(--brand-primary);
+            border-radius: 50%;
+            box-shadow: 0 0 0 0 rgba(15, 76, 129, 0.4);
+            animation: pulse-ring 2s infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(15, 76, 129, 0.4); }
+            70% { box-shadow: 0 0 0 8px rgba(15, 76, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(15, 76, 129, 0); }
+        }
+
+        /* Loading Indicator Screen */
+        .kera-loader-overlay {
+            position: absolute;
+            inset: 0;
+            background: var(--bg-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+            transition: opacity 0.4s ease;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .kera-spinner {
+            width: 44px;
+            height: 44px;
+            border: 3px solid var(--border-color);
+            border-top-color: var(--brand-primary);
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+            margin-bottom: 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .kera-loader-text {
+            font-family: var(--font-logo);
+            font-size: 1.6rem;
+            color: var(--text-primary);
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+        }
+
+        .kera-loader-subtext {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            max-width: 420px;
+            margin-bottom: 16px;
+        }
+
+        .kera-cors-notice {
+            background: #FFFBEB;
+            border: 1px solid #FCD34D;
+            color: #92400E;
+            padding: 12px 18px;
+            border-radius: var(--radius-md);
+            font-size: 0.82rem;
+            max-width: 480px;
+            margin-top: 10px;
+            display: none;
+            line-height: 1.5;
+        }
+
+        /* Side Drawer Modal */
+        .kera-drawer {
+            position: absolute;
+            top: 72px;
+            left: 0;
+            bottom: 0;
+            width: 450px;
+            max-width: 90vw;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-right: 1px solid var(--border-color);
+            z-index: 15;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 10px 0 30px rgba(0, 0, 0, 0.05);
+            transform: translateX(-100%);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .kera-drawer.active {
+            transform: translateX(0);
+        }
+
+        .kera-drawer-header {
+            padding: 1.5rem 1.8rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+        }
+
+        .kera-category-pill {
+            display: inline-block;
+            background: var(--brand-light);
+            color: var(--brand-primary);
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-bottom: 8px;
+        }
+
+        .kera-drawer-title-ar {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .kera-drawer-title-en {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-family: var(--font-sans);
+            margin-top: 2px;
+        }
+
+        .kera-drawer-close {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            line-height: 1;
+            padding: 4px;
+        }
+
+        .kera-drawer-close:hover {
+            color: var(--text-primary);
+        }
+
+        .kera-drawer-body {
+            padding: 1.5rem 1.8rem;
+            overflow-y: auto;
+            flex: 1;
+            scroll-behavior: smooth;
+        }
+
+        .kera-drawer-body::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .kera-drawer-body::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .kera-drawer-body::-webkit-scrollbar-thumb {
+            background: var(--border-hover);
+            border-radius: 4px;
+        }
+
+        .kera-drawer-body::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        .kera-section {
+            margin-bottom: 1.8rem;
+        }
+
+        .kera-section-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .kera-function-card {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.1rem 1.3rem;
+            font-size: 0.92rem;
+            color: var(--text-primary);
+            line-height: 1.8;
+            border-right: 3px solid var(--brand-primary);
+        }
+
+        .kera-chromophore-tag {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #EBF8FF 0%, #EDF2F7 100%);
+            color: #2D3748;
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 12px;
+            border: 1px solid #BEE3F8;
+        }
+
+        .kera-chromophore-tag .chromo-icon {
+            font-size: 1.2rem;
+        }
+
+        .kera-depth-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #F0FFF4;
+            color: #276749;
+            border: 1px solid #C6F6D5;
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 0.78rem;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .kera-indications-card {
+            background: #FFFBEB;
+            border: 1px solid #FCD34D;
+            border-radius: var(--radius-md);
+            padding: 0.9rem 1.1rem;
+            font-size: 0.86rem;
+            color: #92400E;
+            line-height: 1.6;
+            margin-top: 10px;
+        }
+
+        .kera-cooling-card {
+            background: #F0FDFA;
+            border: 1px solid #99F6E4;
+            border-radius: var(--radius-md);
+            padding: 0.9rem 1.1rem;
+            font-size: 0.86rem;
+            color: #115E59;
+            line-height: 1.6;
+            margin-top: 10px;
+        }
+
+        .kera-tissue-icon {
+            font-size: 1.6rem;
+            margin-left: 8px;
+        }
+
+        /* Laser Cards Grid */
+        .kera-laser-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .kera-laser-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1rem 1.1rem;
+            transition: var(--transition-smooth);
+            border-right: 3px solid transparent;
+        }
+
+        .kera-laser-card:hover {
+            border-color: var(--brand-border);
+            border-right-color: var(--brand-primary);
+            box-shadow: 0 4px 12px rgba(15, 76, 129, 0.05);
+            transform: translateX(-2px);
+        }
+
+        .kera-laser-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .kera-laser-name {
+            font-weight: 700;
+            font-size: 0.92rem;
+            color: var(--brand-primary);
+        }
+
+        .kera-wavelength-badge {
+            background: linear-gradient(135deg, #EBF8FF 0%, #E6FFFA 100%);
+            color: #2B6CB0;
+            font-family: var(--font-sans);
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            direction: ltr;
+            border: 1px solid #BEE3F8;
+        }
+
+        .kera-laser-desc {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            line-height: 1.65;
+        }
+
+        .kera-laser-index {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            background: var(--brand-light);
+            color: var(--brand-primary);
+            border-radius: 50%;
+            font-size: 0.7rem;
+            font-weight: 700;
+            font-family: var(--font-sans);
+            margin-left: 8px;
+            flex-shrink: 0;
+        }
+
+        /* Developer Node Badge Log */
+        .kera-node-info-box {
+            background: #1E293B;
+            color: #E2E8F0;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            font-family: monospace;
+            font-size: 0.78rem;
+            margin-top: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            direction: ltr;
+        }
+
+        .kera-copy-btn {
+            background: rgba(255,255,255,0.1);
+            color: #94A3B8;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.7rem;
+        }
+
+        .kera-copy-btn:hover {
+            background: rgba(255,255,255,0.2);
+            color: #FFF;
+        }
+
+        /* Bottom Console Toast Bar */
+        .kera-console-bar {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(26, 29, 32, 0.92);
+            color: #F8F9FA;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-family: var(--font-sans);
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+            z-index: 10;
+            direction: ltr;
+            max-width: fit-content;
+        }
+
+        .kera-console-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #38A169;
+        }
+
+        .kera-console-text {
+            color: #CBD5E0;
+        }
+
+        .kera-console-node {
+            color: #63B3ED;
+            font-weight: 600;
+        }
+
+        /* Drop Zone Drag-and-Drop Overlay */
+        .kera-drop-zone {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 76, 129, 0.85);
+            backdrop-filter: blur(10px);
+            color: #FFFFFF;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 30;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            border: 3px dashed rgba(255,255,255,0.5);
+            margin: 20px;
+            border-radius: var(--radius-lg);
+        }
+
+        .kera-drop-zone.drag-over {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .kera-drop-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        #kera-file-input {
+            display: none;
+        }
+
+        /* Drawer backdrop for mobile click-to-close */
+        .kera-drawer-backdrop {
+            position: absolute;
+            inset: 0;
+            top: 72px;
+            background: rgba(0, 0, 0, 0.2);
+            z-index: 14;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .kera-drawer-backdrop.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        @media (max-width: 768px) {
+            .kera-header { padding: 0 1rem; }
+            .kera-subtitle { display: none; }
+            .kera-hint-overlay { top: 80px; right: 1rem; left: 1rem; justify-content: center; }
+            .kera-drawer {
+                width: 100vw; max-width: 100vw; height: 60vh; top: auto; bottom: 0;
+                border-right: none; border-top: 1px solid var(--border-color);
+                border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+                transform: translateY(100%);
+            }
+            .kera-drawer.active { transform: translateY(0); }
+            .kera-console-bar { bottom: 15px; right: 15px; left: 15px; justify-content: center; }
+            .kera-drawer-backdrop { top: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="kera-app" id="app-container">
+        <!-- Header Navigation -->
+        <header class="kera-header">
+            <a href="#" class="kera-brand">
+                <span class="kera-logo">KERA</span>
+                <span class="kera-subtitle">الأكاديمية الطبية للجماليات والليزر</span>
+            </a>
+            
+            <div class="kera-header-tools">
+                <button class="kera-btn" id="btn-reset-view" title="إعادة تعيين الزاوية">
+                    <span>↺ إعادة الزاوية</span>
+                </button>
+                <button class="kera-btn" id="btn-toggle-rotate" title="تبديل الدوران التلقائي">
+                    <span>⟳ دوران تلقائي</span>
+                </button>
+                <button class="kera-btn kera-btn-primary" id="btn-upload-glb" title="تحميل مجسم GLB مخصص">
+                    <span>📁 اختيار ملف GLB</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main 3D Canvas Viewport -->
+        <main class="kera-viewport" id="viewport-container">
+            <canvas id="kera-canvas"></canvas>
+
+            <!-- On-Screen Guidance Hint -->
+            <div class="kera-hint-overlay">
+                <span class="kera-hint-pulse"></span>
+                <span>انقر على أي جزء من المجسم لاستكشاف الخصائص التشريحية وأجهزة الليزر</span>
+            </div>
+
+            <!-- Loading Spinner Screen -->
+            <div class="kera-loader-overlay" id="loader-screen">
+                <div class="kera-spinner"></div>
+                <div class="kera-loader-text">KERA ACADEMY</div>
+                <div class="kera-loader-subtext" id="loader-status">جاري إعداد محرك العرض ثلاثي الأبعاد...</div>
+                
+                <div class="kera-cors-notice" id="cors-notice">
+                    <strong>📌 ملاحظة هامة لتشغيل ملفات GLB المحلية:</strong><br>
+                    تفرض المتصفحات الحديثة حظراً أمنياً (CORS) عند فتح ملفات الـ HTML مباشرة بالنقر المزدوج (`file://`).<br>
+                    اضغط على الزر أدناه لاختيار ملف المجسم <strong>`model.glb`</strong> مباشرة ليتم تحميله فوراً:
+                    <br><br>
+                    <button class="kera-btn kera-btn-primary" onclick="document.getElementById('kera-file-input').click()">
+                        📂 اختر ملف المجسم الان
+                    </button>
+                </div>
+            </div>
+
+            <!-- Drag and Drop Overlay -->
+            <div class="kera-drop-zone" id="drop-zone">
+                <div class="kera-drop-title">اسقط ملف .GLB هنا لفتحه فوراً</div>
+                <div>دعم كامل لمجسمات الأنسجة والمجسمات الطبية</div>
+            </div>
+
+            <!-- Console Log Developer Toast Indicator -->
+            <div class="kera-console-bar" id="console-toast">
+                <span class="kera-console-indicator"></span>
+                <span class="kera-console-text">Console.log:</span>
+                <span class="kera-console-node" id="console-node-name">جاهز لاستقبال النقرات...</span>
+            </div>
+        </main>
+
+        <!-- Drawer Backdrop (click to close) -->
+        <div class="kera-drawer-backdrop" id="kera-drawer-backdrop"></div>
+
+        <!-- Information Side Modal / Drawer -->
+        <aside class="kera-drawer" id="kera-drawer" role="dialog" aria-hidden="true" aria-label="تفاصيل الجزء التشريحي">
+            <div class="kera-drawer-header">
+                <div>
+                    <span class="kera-category-pill" id="part-category">تشريح الجلد</span>
+                    <h2 class="kera-drawer-title-ar" id="part-title-ar">اسم الجزء</h2>
+                    <div class="kera-drawer-title-en" id="part-title-en">Anatomical Part</div>
+                </div>
+                <button class="kera-drawer-close" id="btn-close-drawer" aria-label="إغلاق">&times;</button>
+            </div>
+
+            <div class="kera-drawer-body">
+                <!-- Anatomical Function Section -->
+                <div class="kera-section">
+                    <div class="kera-section-label">الوظيفة التشريحية والتركيب الحيوي</div>
+                    <div class="kera-function-card" id="part-function">
+                        تفاصيل الوظيفة التشريحية لهذا النسيج...
+                    </div>
+                    <div class="kera-chromophore-tag" id="part-chromophore-container" style="display: none;">
+                        <span class="chromo-icon">🎯</span>
+                        <span>المستهدف الضوئي (Chromophore): <strong id="part-chromophore">الميلانين / الماء</strong></span>
+                    </div>
+                    <div class="kera-depth-badge" id="part-depth-container" style="display: none;">
+                        <span>📏</span>
+                        <span id="part-depth">العمق: سطحي</span>
+                    </div>
+                </div>
+
+                <!-- Clinical Indications Section -->
+                <div class="kera-section" id="indications-section" style="display: none;">
+                    <div class="kera-section-label">📋 دواعي الاستعمال والتطبيقات السريرية</div>
+                    <div class="kera-indications-card" id="part-indications">
+                        التطبيقات السريرية...
+                    </div>
+                </div>
+
+                <!-- Cooling & Safety Protocol Section -->
+                <div class="kera-section" id="cooling-section" style="display: none;">
+                    <div class="kera-section-label">❄️ بروتوكول التبريد والسلامة البصرية</div>
+                    <div class="kera-cooling-card" id="part-cooling">
+                        تفاصيل التبريد...
+                    </div>
+                </div>
+
+                <!-- Suitable Laser Devices & Wavelengths Section -->
+                <div class="kera-section">
+                    <div class="kera-section-label">أجهزة الليزر والأطوال الموجية المناسبة (Wavelengths)</div>
+                    <div class="kera-laser-list" id="laser-list-container">
+                        <!-- Laser Card Templates Injected via JS -->
+                    </div>
+                </div>
+
+                <!-- Developer Node Technical Metadata -->
+                <div class="kera-section">
+                    <div class="kera-section-label">المعرف البرمجي الداخلي (Mesh Node ID)</div>
+                    <div class="kera-node-info-box">
+                        <span id="raw-node-id">Node: Epidermis_01</span>
+                        <button class="kera-copy-btn" id="btn-copy-node" onclick="copyNodeId()">نسخ الاسم</button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Hidden File Input -->
+    <input type="file" id="kera-file-input" accept=".glb,.gltf">
+
+    <!-- JavaScript Logic & Three.js Engine -->
+    <script>
+        /* ==========================================================================
+           1. MEDICAL LASER & ANATOMICAL DICTIONARY (KERA DATA STORE)
+           ========================================================================== */
+        const laserMedicalDictionary = {
+            "stratum_corneum": {
+                titleAr: "الطبقة القرنية (سطح البشرة)",
+                titleEn: "Stratum Corneum",
+                category: "الطبقة السطحية الكيراتينية (Superficial Barrier)",
+                icon: "🛡️",
+                depth: "0.01 - 0.02 mm (10-20 microns)",
+                chromophore: "الماء (Water) & الكيراتين (Keratin)",
+                functionAr: "الحاجز الوقائي الخارجي المكون من خلايا كيراتينية ميتة منقشرة (Corneocytes) مغلفة بليبيات سداسية. تشكل خط الدفاع الأول ضد البكتيريا وفقدان الماء عبر البشرة (TEWL).\n\n• وظيفتها الرئيسية: حماية الجلد والحفاظ على الرطوبة الداخلية.\n• الآفات المرتبطة: خشونة البشرة، التقران الشعري (Keratosis Pilaris)، انسداد المسام، قشور السطح.",
+                clinicalIndications: "تنعيم ملمس البشرة، التقشير الألماسي والكيميائي، تحضير البشرة لامتصاص المستحضرات، إزالة القشور السطحية.",
+                coolingProtocol: "لا تتطلب تبريد عميق، يُكتفى بالترطيب بعد الإجراء وواقي شمس عالي الحماية.",
+                lasers: [
+                    {
+                        name: "Micro-Laser Peel (Erbium:YAG)",
+                        wavelength: "2940 nm",
+                        description: "تقشير دقيق ميكروني (10-20 ميكرون) يزيل الطبقة القرنية بالكامل لتحفيز تجدد الخلايا السريعة ومنح البشرة ملمساً حريرياً ونضارة فورية."
+                    },
+                    {
+                        name: "Carbon Laser Peel (Q-Switched + Carbon Paste)",
+                        wavelength: "1064 nm",
+                        description: "تطبيق معجون الكربون وتمرير الليزر لتنفير جزيئات الكربون ومسح الطبقة القرنية الميتة وتنظيف المسام من الزهم."
+                    }
+                ]
+            },
+            "melanocytes": {
+                titleAr: "الخلايا الصباغية والطبقة القاعدية",
+                titleEn: "Stratum Basale & Melanocytes",
+                category: "المولد الصباغي (Pigment Generator)",
+                icon: "🎨",
+                depth: "0.05 - 0.1 mm (عمق القاعدة)",
+                chromophore: "الميلانين (Eumelanin & Pheomelanin)",
+                functionAr: "الطبقة المولّدة للبشرة التي تحتوي على الخلايا الصباغية (Melanocytes) بنسبة 1 خلية صباغية لكل 10 خلايا قاعدية. تفرز حبيبات الميلانوزوم ونقلها للخلايا المجاورة لحماية الحمض النووي من الأشعة فوق البنفسجية.\n\n• وظيفتها: تحديد لون البشرة وتكوين التصبغ الوقائي.\n• الآفات المرتبطة: الكلف (Melasma)، النمش الشمسي (Lentigines)، التصبغات بعد التهابية (PIH).",
+                clinicalIndications: "علاج الكلف العنيد، التصبغات السطحية والعميقة، الوحمة الصباغية، توحيد لون البشرة.",
+                coolingProtocol: "تبريد تلامسي دقيق (Contact Cooling at 4°C) لحماية البشرة السطحية من الحروق والتصبغ العكسي (PIH).",
+                lasers: [
+                    {
+                        name: "PicoSecond Laser (Picoway / Picosure)",
+                        wavelength: "755 nm / 1064 nm / 532 nm",
+                        description: "يفتت حبيبات الميلانين بآلية ضوئية-ميكانيكية بدون رفع حراري شديد، مما يقلل مخاطر التصبغ العكسي في البشرة الشرقية والداكنة."
+                    },
+                    {
+                        name: "Q-Switched Ruby / Nd:YAG Laser",
+                        wavelength: "694 nm / 1064 nm",
+                        description: "نبضات نانوثانية فائقة القصر لتدمير الحبيبات الصباغية المنتشرة في الطبقة القاعدية والأدمة السطحية."
+                    }
+                ]
+            },
+            "epidermis": {
+                titleAr: "طبقة البشرة الرئيسية",
+                titleEn: "Epidermis Layer",
+                category: "الطبقة السطحية (Superficial Tissue)",
+                icon: "🧬",
+                depth: "0.05 - 0.15 mm من سطح الجلد",
+                chromophore: "الميلانين (Melanin) & الماء (Water)",
+                functionAr: "الطبقة الخارجية السطحية الحامية للجلد. تتكون من 5 طبقات فرعية (القرنية، الشفافة، الحبيبية، الشوكية، والقاعدية).\n\n• الخلايا الكيراتينية (Keratinocytes): تشكل 90% من خلايا البشرة وتتجدد كل 28 يوماً.\n• التحديات التجميلية: التقرانات الشمسية، فقدان النضارة، الخطوط السطحية، والآفات الصباغية.",
+                clinicalIndications: "تجديد سطح البشرة (Skin Resurfacing)، توحيد اللون، إزالة التقرانات، علاج المسام السطحية.",
+                coolingProtocol: "تبريد هوائي ديناميكي (Zimmer Cryo) لراحة المريض ومنع التقران الحراري السطحي.",
+                lasers: [
+                    {
+                        name: "Q-Switched Nd:YAG Laser",
+                        wavelength: "532 nm / 1064 nm",
+                        description: "المعيار الذهبي لعلاج التصبغات السطحية مثل النمش (Freckles) والنمش الشمسي والوحمات بآلية الانبعاث الحراري الضوئي الانتقائي."
+                    },
+                    {
+                        name: "Erbium:YAG Laser (Ablative)",
+                        wavelength: "2940 nm",
+                        description: "امتصاص عالي جداً في الماء (15× أكثر من CO2). يزيل طبقات البشرة بدقة ميكرونية لعلاج التقشير السطحي وتنعيم الملمس مع فترة تعافي قصيرة."
+                    },
+                    {
+                        name: "IPL / BBL (BroadBand Light)",
+                        wavelength: "515 - 1200 nm",
+                        description: "نبضات ضوئية مكثفة واسعة الطيف لتوحيد لون البشرة وعلاج الضرر الشمسي التراكمي (Photoaging) والبقع العمرية."
+                    }
+                ]
+            },
+            "dermis": {
+                titleAr: "الأدمة (الطبقة الوسطى والكولاجين)",
+                titleEn: "Dermis Layer & Collagen Matrix",
+                category: "الطبقة الوسطى البنائية (Structural Core)",
+                icon: "🏗️",
+                depth: "0.15 - 2.0 mm من سطح الجلد",
+                chromophore: "الماء (Water) & ألياف الكولاجين (Collagen)",
+                functionAr: "الطبقة الأساسية المسؤولة عن قوة ومرونة الجلد. تنقسم إلى أدمة حليمية رقيقة علوية وأدمة شبكية سميكة كولاجينية.\n\n• الهياكل الحيوية: ألياف كولاجين (I & III)، ألياف إيلاستين، حمض الهيالورونيك، خلايا أصلية (Fibroblasts).\n• التأثير الحراري: التسخين حتى 60-65°C يسبب انكماش فوريا لألياف الكولاجين ويحفز تكوين كولاجين جديد (Neocollagenesis).",
+                clinicalIndications: "شد الجلد المترهل، علاج ندبات الأكنة العميقة (Acne Scars)، تقليل التجاعيد، تحسين مرونة الجلد.",
+                coolingProtocol: "تبريد سطحي مائي أو بالصفائح الثلجية لحماية البشرة أثناء إرسال الطاقة الحرارية للأدمة العميقة.",
+                lasers: [
+                    {
+                        name: "Fractional CO2 Laser",
+                        wavelength: "10600 nm",
+                        description: "يحدث أعمدة حرارية دقيقة (Micro-thermal Zones) في الأدمة لإعادة هيكلة الكولاجين وتجديد الأنسجة العميقة لعلاج الندبات والتجاعيد."
+                    },
+                    {
+                        name: "Long-Pulsed Nd:YAG Laser",
+                        wavelength: "1064 nm",
+                        description: "اختراق عميق يصل للأدمة الشبكية لتحفيز الكولاجين بدون تقشير السطح (Non-Ablative Skin Rejuvenation)."
+                    },
+                    {
+                        name: "Non-Ablative Erbium:Glass Laser",
+                        wavelength: "1540 nm / 1550 nm",
+                        description: "تسخين انتقائي لمنطقة الأدمة المتوسطة والعميقة لتحفيز النضارة وإعادة بناء الكولاجين بدون فترة تعافي."
+                    }
+                ]
+            },
+            "hair": {
+                titleAr: "ساق الشعر وبصيلة الشعر",
+                titleEn: "Hair Follicle & Shaft",
+                category: "الملحقات الجلدية (Appendages)",
+                icon: "💈",
+                depth: "2.0 - 5.0 mm (عمق البصيلة بحسب المنطقة)",
+                chromophore: "الميلانين في بصلة الشعر (Eumelanin)",
+                functionAr: "تركيب أنبوبي مائل يمتد من البشرة للأدمة العميقة. يتكون من ساق الشعر، الغمد الجذري الداخلي والخارجي، والبصلة العميقة.\n\n• آلية الإزالة: تمتص صبغة الميلانين طوء الليزر وتحوله إلى حرارة مرتفعة (>70°C) تدمر البصلة وخلايا الماتريكس النامية.",
+                clinicalIndications: "إزالة الشعر الزائد الدائم، علاج الشعر المنغرز (Pseudofolliculitis Barbae)، التهاب البصيلات.",
+                coolingProtocol: "تبريد تلامسي بالياقوت (Sapphire Cooling at 0°C to 4°C) أو التبريد بالغاز الديناميكي (DCD Spray) لحماية البشرة أثناء النبضة.",
+                lasers: [
+                    {
+                        name: "Alexandrite Laser",
+                        wavelength: "755 nm",
+                        description: "امتصاص عالي جداً في الميلانين؛ خيار ممتاز للبشرة الفاتحة إلى المتوسطة (Fitzpatrick I-III) والشعر المتوسط إلى الناعم."
+                    },
+                    {
+                        name: "Diode Laser",
+                        wavelength: "808 nm / 810 nm",
+                        description: "طول موجي ذهبي متوازن بين النفاذ والامتصاص، مناسب لأغلب أنواع البشرة والشعر مع أمان عالٍ."
+                    },
+                    {
+                        name: "Long-Pulsed Nd:YAG Laser",
+                        wavelength: "1064 nm",
+                        description: "الأكثر أماناً للبشرة السمراء والداكنة (Fitzpatrick IV-VI) بفضل امتصاصه المنخفض في ميلانين البشرة واختراقه العميق للبصيلة."
+                    }
+                ]
+            },
+            "arrector_pili": {
+                titleAr: "العضلة الناصبة للشعر (المسبلة للشعر)",
+                titleEn: "Arrector Pili Muscle",
+                category: "العضلات الملساء الجلدية (Smooth Muscle System)",
+                icon: "⚡",
+                depth: "1.5 - 3.5 mm (ممتدة مائلاً في الأدمة)",
+                chromophore: "البروتينات العضلية الملساء & الماء (Smooth Muscle Tissue)",
+                functionAr: "حزمة عضلية ملساء تمتد بشكل مائل وتربط بصيلة الشعر بالطبقة الحليمية للأدمة.\n\n• الوظيفة الحيوية: انقابضها إرادياً يسبب انتصاب الشعرة وخروج الزهم الدهني وظاهرة (Goosebumps).\n• التفاعل الحراري بالليزر: تتأثر بالحرارة الناتجة عن الليزر والـ RF وتتقلص مما يساعد على شد المسام الدقيقة.",
+                clinicalIndications: "تقييم شد المسام، تحفيز الانكماش النسيجي، شد الأدمة السطحية والمتوسطة.",
+                coolingProtocol: "تبريد سطحي متوازٍ لحماية البشرة أثناء وصول الطاقة الحرارية للألياف العضلية.",
+                lasers: [
+                    {
+                        name: "Non-Ablative Thermal Lasers (1064nm / 1540nm)",
+                        wavelength: "1064 nm / 1540 nm",
+                        description: "تسخين الألياف العضلية الملساء والأنسجة الضامة المحيطة لتضييق المسام وتحسين ملمس الجلد."
+                    }
+                ]
+            },
+            "sebaceous_gland": {
+                titleAr: "الغدة الدهنية (Sebaceous Gland)",
+                titleEn: "Sebaceous Gland",
+                category: "الغدد الإفرازية الدهنية (Sebaceous Apparatus)",
+                icon: "💧",
+                depth: "0.5 - 1.8 mm (ملتصقة بعنق بصيلة الشعر)",
+                chromophore: "الدهون والزهم (Sebum / Lipids)",
+                functionAr: "غدة عنقودية صغيرة ملتصقة بأعلى بصيلة الشعر تفرز الزهم (Sebum) لترطيب البشرة وحمايتها.\n\n• المرضية السريرية: انسداد قناتها وفرط نشاطها هو المسبب الرئيسي لحب الشباب الالتهابي (Acne Vulgaris) والبشرة الدهنية والزيوت الزائدة.",
+                clinicalIndications: "حب الشباب النشط، البشرة الدهنية شديدة الإفراز، تضخم الغدد الدهنية (Sebaceous Hyperplasia)، المسام الواسعة.",
+                coolingProtocol: "تبريد سطحي دائم للحفاظ على سلامة البشرة أثناء استهداف الدهون حرارياً.",
+                lasers: [
+                    {
+                        name: "Sebaceous-Targeted Diode Laser (1720nm)",
+                        wavelength: "1720 nm / 1450 nm",
+                        description: "ذروة امتصاص نوعية عالية في دهون الغدة الدهنية تسبب تقليص حجم الغدة وتخفيض الإفرازات الزهمية بنسبة تصل إلى 60%."
+                    },
+                    {
+                        name: "Photodynamic Therapy (PDT)",
+                        wavelength: "415 nm (Blue) / 630 nm (Red)",
+                        description: "استهداف الغدة بـ 5-ALA لتدمير بكتيريا الأكنة وتقليل النشاط الإفراز الداخلي."
+                    }
+                ]
+            },
+            "sweat_gland": {
+                titleAr: "الغدة العرقية والقناة الإفرازية",
+                titleEn: "Sweat Gland & Secretory Coils",
+                category: "الغدد العرقية (Eccrine & Apocrine Glands)",
+                icon: "💦",
+                depth: "1.0 - 3.0 mm (أنابيب ملتوية عميقة في الأدمة)",
+                chromophore: "الماء (Water) & الأنسجة الغدية العميقة",
+                functionAr: "غدد أنبوبية ملتوية تفرز العرق لتنظيم درجة حرارة الجسم والإخراج.\n\n• التطبيق التجميلية: علاج فرط التعرق (Hyperhidrosis) في الإبطين واليدين والقدمين عبر إتلاف أو تثبيط الغدد العرقية بالحرارة.",
+                clinicalIndications: "فرط التعرق الإبطي (Axillary Hyperhidrosis)، رائحة العرق الكريهة (Bromhidrosis).",
+                coolingProtocol: "تبريد سطحي مائي قوي لوقاية الجلد السطحي من الحرق أثناء الكي الحراري العميق.",
+                lasers: [
+                    {
+                        name: "Subdermal Laser Ablation (1064nm / 1440nm)",
+                        wavelength: "1064 nm / 1440 nm / Microwave",
+                        description: "استهداف التلافيف الغدية العرقية في الأدمة العميقة لإحداث تخثر حراري وتخفيض العرق بنسبة 80% دائمياً."
+                    }
+                ]
+            },
+            "vein": {
+                titleAr: "الأوعية الدموية والشعيرات",
+                titleEn: "Vascular Network & Capillaries",
+                category: "الجهاز الوعائي الجلدي (Vascular Network)",
+                icon: "🩸",
+                depth: "0.2 - 4.0 mm (شعيرات إلى أوردة)",
+                chromophore: "الهيموغلوبين المؤكسد (Oxyhemoglobin HbO₂)",
+                functionAr: "شبكة دموية مغذية تشمل شعيرات الأدمة الحليمية السطحية والضفيرة الوعائية العميقة.\n\n• آلية التخثر: يمتص الهيموغلوبين طاقة الليزر ليتحول لإنتراب حراري يؤدي لتجلط الدم وإغلاق جدار الوعاء الدموي (Photocoagulation) ثم امتصاصه تلقائياً بواسطة الجسم.",
+                clinicalIndications: "علاج الوردية (Rosacea)، الوحمات الدموية (Port-Wine Stains)، الأوردة العنكبوتية بالوجه والساقين، الندبات الحمراء.",
+                coolingProtocol: "تبريد بالرش الديناميكي (DCD Cryogen Spray) لحماية البشرة السطحية من التصبغ والتأكل أثناء استهداف الدم.",
+                lasers: [
+                    {
+                        name: "Pulsed Dye Laser (PDL - Vbeam)",
+                        wavelength: "595 nm",
+                        description: "المعيار الذهبي للأوعية الدموية السطحية والوردية والوحمات الدموية بفضل الامتصاص النوعي العالي في الهيموغلوبين."
+                    },
+                    {
+                        name: "Long-Pulsed Nd:YAG Laser",
+                        wavelength: "1064 nm",
+                        description: "مثالي للأوردة العميقة والزرقاء في الساقين والأوعية الأكبر حجماً (1-3 mm)."
+                    },
+                    {
+                        name: "KTP Laser",
+                        wavelength: "532 nm",
+                        description: "مخصص للشعيرات الحمراء السطحية الدقيقة جداً على الوجه وجوانب الأنف."
+                    }
+                ]
+            },
+            "nerve": {
+                titleAr: "النهايات العصبية والمستقبلات الحسية",
+                titleEn: "Nerve Endings & Receptors",
+                category: "الجهاز العصبي الجلدي (Cutaneous Innervation)",
+                icon: "🧠",
+                depth: "0.2 - 2.5 mm (منتشرة في الأدمة)",
+                chromophore: "الماء والنسيج العصبي (غير مستهدف مباشره)",
+                functionAr: "شبكة عصبية حسية تشمل جسيمات مايسنر للمس، وباشيني للضغط، ونهايات عصبية حرة للألم والحرارة.\n\n• الأهمية السريرية: هي المسؤولة عن شعور المريض بالألم أو الوخز أثناء جلسات الليزر. التبريد الموضعي يُهدئ هذه الأعصاب ويمنع الانزعاج.",
+                clinicalIndications: "تقييم مستوى الألم، تطبيق التخدير الموضعي (EMLA Cream)، معايرة أنظمة التبريد.",
+                coolingProtocol: "التبريد المسبق (Pre-cooling) يخدر النهايات العصبية مؤقتاً وينقص إشارات الألم المنقولة للدماغ.",
+                lasers: [
+                    {
+                        name: "Laser Pain Management Protocols",
+                        wavelength: "Integrated Cooling Systems",
+                        description: "دمج أنظمة التبريد الفائق (Contact Cooling & Cold Air Stream at -30°C) لإغلاق المستقبلات الحرارية وتوفير جلسة علاجية مريحة بدون ألم."
+                    }
+                ]
+            },
+            "fat": {
+                titleAr: "النسيج الدهني تحت الجلد",
+                titleEn: "Subcutaneous Fat / Hypodermis",
+                category: "الطبقة العميقة (Subcutaneous Adipose)",
+                icon: "🔶",
+                depth: "2.0 mm - 20.0 mm وأعمق",
+                chromophore: "الدهون في الخلايا الدهنية (Adipocyte Lipids)",
+                functionAr: "طبقة العزل الحراري وتخزين الطاقة، تتكون من خلايا دهنية مقسمة بحواجز ليفية (Fibrous Septa).\n\n• الاستهداف التجميلية: رفع درجة حرارة الدهون لـ 42-47°C يسبب موتاً خلوياً مبرمجاً (Apoptosis) وتذويباً تدريجياً للأنسجة الدهنية.",
+                clinicalIndications: "نحت الجسم غير الجراحي (Body Contouring)، تذويب الدهون الموضعية، شد السيلوليت (Cellulite).",
+                coolingProtocol: "تبريد سطحي قوي وحماية كاملة للبشرة لأن طاقة ليزر نحت الجسم عالية وتستهدف العمق فقط.",
+                lasers: [
+                    {
+                        name: "1060 nm Diode Laser (SculpSure™)",
+                        wavelength: "1060 nm",
+                        description: "تقنية معتمدة من FDA لنحت الجسم وتذويب الدهون غير الجراحي عبر رفع حرارة الخلايا الدهنية وإحداث موت مبرمج لها."
+                    },
+                    {
+                        name: "Laser Liposuction (SmartLipo™)",
+                        wavelength: "1440 nm / 1064 nm",
+                        description: "تذويب الدهون جراحياً عبر ألياف ليزرية داخلية مع شد الجلد والأنسجة الضامة قبل الشفط."
+                    }
+                ]
+            },
+            "smas": {
+                titleAr: "الصفاق والنسيج الضام العميق (SMAS / Fascia)",
+                titleEn: "SMAS & Deep Fascial Layer",
+                category: "الطبقة الداعمة العميقة (Deep Support System)",
+                icon: "💎",
+                depth: "3.0 - 4.5 mm (في الوجه والرقبة)",
+                chromophore: "ألياف الكولاجين العميقة & النسيج الضام",
+                functionAr: "نظام الصفاق العضلي السطحي (Superficial Muscular Aponeurotic System) الذي يربط عضلات الوجه بالجلد.\n\n• الأهمية التجميلية: هي الطبقة التي يشدها جراحو التجميل في عمليات شد الوجه (Face Lift). استهدافها غير الجراحي يعطي نتائج شد مذهلة.",
+                clinicalIndications: "شد الوجه والرقبة غير الجراحي، رفع الخدود المترهلة، تحديد فك الوجه (Jawline Definition).",
+                coolingProtocol: "لا يتطلب تبريد سطحي مكثف لأن تقنيات الموجات فوق الصوتية (HIFU) تتجاوز البشرة تماماً وتركز الطاقة في العمق.",
+                lasers: [
+                    {
+                        name: "HIFU / Micro-focused Ultrasound (Ultherapy)",
+                        wavelength: "Ultrasound Energy (4.5mm & 3.0mm)",
+                        description: "ليس ليزراً بل موجات فوق صوتية مركزة عادية تخترق لعمق 4.5mm لتحدث تخثراً حرارياً في طبقة SMAS وتشد الوجه بدون جراحة."
+                    },
+                    {
+                        name: "Deep RF Microneedling / Deep Nd:YAG",
+                        wavelength: "1064 nm / RF Energy",
+                        description: "إيصال حرارة عميقة لطبقة الصفاق لتجديد الدعم الهيكلي للجلد."
+                    }
+                ]
+            }
+        };
+
+        function getDictionaryEntry(searchKey) {
+            const cleanKey = searchKey.toLowerCase();
+            console.log(`%c[KERA Engine] Querying Dictionary for Key: "${searchKey}"`, "color: #0F4C81; font-weight: bold;");
+
+            // 1. Hair Shaft & Follicle System (Skin_ZSphere_4 mesh)
+            if (cleanKey.includes("zsphere_4") || cleanKey.includes("shaft") || cleanKey.includes("follicle")) {
+                return { key: "hair", ...laserMedicalDictionary.hair };
+            }
+
+            // 2. Stratum Corneum / Top Surface Slab ('Big' mesh slab)
+            if (cleanKey.includes("big") || cleanKey.includes("corneum") || cleanKey.includes("surface")) {
+                return { key: "stratum_corneum", ...laserMedicalDictionary.stratum_corneum };
+            }
+
+            // 3. Epidermis Main Block ('Epischdermis' / 'Epidermis' mesh)
+            if (cleanKey.includes("epischdermis") || cleanKey.includes("epidermis")) {
+                return { key: "epidermis", ...laserMedicalDictionary.epidermis };
+            }
+
+            // 4. Stratum Basale & Melanocytes Layer ('Extract1' mesh)
+            if (cleanKey.includes("extract1") || cleanKey.includes("melano") || cleanKey.includes("basal")) {
+                return { key: "melanocytes", ...laserMedicalDictionary.melanocytes };
+            }
+
+            // 5. SEBACEOUS OIL GLANDS ('Extract3_1' mesh mapped to Sebaceous Gland)
+            if (cleanKey.includes("extract3_1") || cleanKey.includes("extract3") || cleanKey.includes("sebaceous") || cleanKey.includes("acne")) {
+                return { key: "sebaceous_gland", ...laserMedicalDictionary.sebaceous_gland };
+            }
+
+            // 6. Arrector Pili Muscle ('PM3D_Sphere3D2_2' mesh mapped to Arrector Pili Muscle)
+            if (cleanKey.includes("sphere3d2_2") || cleanKey.includes("arrector") || cleanKey.includes("pili") || cleanKey.includes("muscle")) {
+                return { key: "arrector_pili", ...laserMedicalDictionary.arrector_pili };
+            }
+
+            // 7. Dermis Layer & Collagen Fibers ('PM3D_Cube3D5_945', 'Extract8' mesh)
+            if (cleanKey.includes("cube3d5_945") || cleanKey.includes("extract8") || cleanKey.includes("dermis")) {
+                return { key: "dermis", ...laserMedicalDictionary.dermis };
+            }
+
+            // 8. Sweat Glands & Coiled Ducts ('PM3D_Cube3D5_953', 'Extract6' mesh)
+            if (cleanKey.includes("cube3d5_953") || cleanKey.includes("extract6") || cleanKey.includes("sweat")) {
+                return { key: "sweat_gland", ...laserMedicalDictionary.sweat_gland };
+            }
+
+            // 9. Vascular Network & Capillaries ('Skin_ZSphere6', 'Skin_ZSphere7' meshes)
+            if (cleanKey.includes("zsphere6") || cleanKey.includes("zsphere7") || cleanKey.includes("vein") || cleanKey.includes("vascular") || cleanKey.includes("blood")) {
+                return { key: "vein", ...laserMedicalDictionary.vein };
+            }
+
+            // 10. Subcutaneous Fat Layer ('PM3D_Sphere3D2_343' deep bottom mesh)
+            if (cleanKey.includes("sphere3d2_343") || cleanKey.includes("hypodermis") || cleanKey.includes("fat") || cleanKey.includes("adipose")) {
+                return { key: "fat", ...laserMedicalDictionary.fat };
+            }
+
+            // 11. Cutaneous Nerve Endings & Pain Receptors ('PM3D_Cube3D2' mesh)
+            if (cleanKey.includes("cube3d2") || cleanKey.includes("nerve") || cleanKey.includes("receptor")) {
+                return { key: "nerve", ...laserMedicalDictionary.nerve };
+            }
+
+            // 12. Follicular Base / Dermal Papilla ('Skin_ZSphere29_11' mesh)
+            if (cleanKey.includes("zsphere29") || cleanKey.includes("papilla") || cleanKey.includes("matrix")) {
+                return { key: "dermal_papilla", ...laserMedicalDictionary.dermal_papilla };
+            }
+
+            // Fallback for any unknown custom GLB meshes
+            return {
+                key: "generic",
+                titleAr: `هيكل تشريحي: ${searchKey}`,
+                titleEn: `Mesh Node: ${searchKey}`,
+                category: "نسيج جلدي / عنصر تشريحي",
+                icon: "🔬",
+                depth: "عمق متسق مع النسيج المجاورة",
+                chromophore: "الميلانين / الهيموغلوبين / الماء (بحسب نوع النسيج)",
+                functionAr: `تم التعرف على هذا الجزء برمجياً باسم ("${searchKey}").\n\n• الأهمية الحيوية: يعتبر أحد الأجزاء المكونة لنسيج الجلد أو ملحقاته.\n• المعالجة بالليزر: يتم تحديد جهاز الليزر والطول الموجي بناءً على نوع المستهدف الضوئي (Chromophore) والعمق الذي يستقره هذا الجزء.`,
+                clinicalIndications: "تقييم نفاذية الليزر، استهداف الكروموفور المناسب، تخصيص بروتوكولات العلاج.",
+                coolingProtocol: "تبريد تلامسي أو هوائي قياسي بحسب الجهاز المستخدم.",
+                lasers: [
+                    {
+                        name: "Multi-Wavelength Medical Lasers",
+                        wavelength: "532nm - 1064nm - 2940nm",
+                        description: "يتم اختيار الطول الموجي المناسب بناءً على عمق هذا النسيج ولون المستهدف الضوئي (الميلانين للتصبغات والشعر، الهيموغلوبين للأوعية الدموية، والماء لتجديد البشرة والتقشير)."
+                    }
+                ]
+            };
+        }
+
+
+        /* ==========================================================================
+           2. THREE.JS 3D SCENE & ENGINE SETUP
+           ========================================================================== */
+        let scene, camera, renderer, controls;
+        let loadedModel = null;
+        let raycaster, mouse;
+        let highlightedMesh = null;
+        let originalMaterialMap = new Map();
+        let currentObjectURL = null; // Track blob URLs for cleanup
+        let previousObjectURL = null; // Track old blob URL for safe cleanup
+        let dragCounter = 0; // Fix drag-leave on child elements
+        let mouseMoveThrottled = false; // Throttle mousemove raycasting
+        let touchStartPos = null; // Track touch start for tap vs drag
+        let touchStartTime = 0;
+        let loadGeneration = 0; // Counter to prevent stale model loads
+
+        const container = document.getElementById('viewport-container');
+        const canvas = document.getElementById('kera-canvas');
+        const loaderScreen = document.getElementById('loader-screen');
+        const loaderStatus = document.getElementById('loader-status');
+        const corsNotice = document.getElementById('cors-notice');
+
+        function init3D() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xF8F9FA);
+
+            camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.set(0, 5, 20);
+
+            renderer = new THREE.WebGLRenderer({
+                canvas: canvas,
+                antialias: true,
+                alpha: true,
+                powerPreference: "high-performance"
+            });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.1;
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.12;
+            controls.rotateSpeed = 0.8;
+            controls.zoomSpeed = 1.0;
+            controls.panSpeed = 0.6;
+            controls.enablePan = true;
+            controls.minDistance = 5;
+            controls.maxDistance = 40;
+            controls.maxPolarAngle = Math.PI * 0.85;
+            controls.minPolarAngle = Math.PI * 0.1;
+
+            // Studio Lights
+            const ambientLight = new THREE.AmbientLight(0xffffff, 1.2);
+            scene.add(ambientLight);
+
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
+            keyLight.position.set(10, 20, 15);
+            keyLight.castShadow = true;
+            keyLight.shadow.mapSize.width = 1024;
+            keyLight.shadow.mapSize.height = 1024;
+            scene.add(keyLight);
+
+            const fillLight = new THREE.DirectionalLight(0xEBF8FF, 0.8);
+            fillLight.position.set(-10, 10, -10);
+            scene.add(fillLight);
+
+            raycaster = new THREE.Raycaster();
+            mouse = new THREE.Vector2();
+
+            window.addEventListener('resize', onWindowResize);
+            canvas.addEventListener('click', onCanvasClick);
+            canvas.addEventListener('mousemove', onCanvasMouseMove);
+
+            // Mobile touch support - track start for tap vs drag
+            canvas.addEventListener('touchstart', onCanvasTouchStart, { passive: true });
+            canvas.addEventListener('touchend', onCanvasTouchEnd, { passive: false });
+
+            // Drag and Drop listeners
+            setupDragAndDrop();
+
+            // Try Loading GLB Model
+            loadModel();
+
+            // Render loop
+            animate();
+        }
+
+        function loadModel(customUrl = null) {
+            const loader = new THREE.GLTFLoader();
+            loaderScreen.style.opacity = '1';
+            loaderScreen.style.pointerEvents = 'all';
+            corsNotice.style.display = 'none';
+
+            const isCustom = !!customUrl;
+            const defaultModels = isCustom ? [customUrl] : ['./model.glb', 'model.glb', 'anatomy_of_the_skin.glb'];
+            let currentTry = 0;
+            let loadCompleted = false;
+            const thisGeneration = ++loadGeneration; // Track this specific load call
+
+            // Timeout safety net (3.5 seconds) to prevent infinite loading screen
+            const loadTimeout = setTimeout(() => {
+                if (loadCompleted || thisGeneration !== loadGeneration) return;
+                loadCompleted = true;
+                console.warn('[KERA 3D] Direct fetch timed out or blocked by browser file:// CORS security policy.');
+                if (!loadedModel) {
+                    createProceduralSkinModel();
+                }
+                hideLoader();
+                corsNotice.style.display = 'block';
+            }, 3500);
+
+            function tryLoadNext() {
+                if (loadCompleted || thisGeneration !== loadGeneration) return;
+                if (currentTry >= defaultModels.length) {
+                    loadCompleted = true;
+                    clearTimeout(loadTimeout);
+                    if (!loadedModel) createProceduralSkinModel();
+                    hideLoader();
+                    if (!isCustom) corsNotice.style.display = 'block';
+                    return;
+                }
+
+                const modelPath = defaultModels[currentTry];
+                loaderStatus.innerText = `جاري استدعاء المجسم (${modelPath})...`;
+
+                try {
+                    loader.load(
+                        modelPath,
+                        (gltf) => {
+                            if (loadCompleted || thisGeneration !== loadGeneration) return;
+                            loadCompleted = true;
+                            clearTimeout(loadTimeout);
+                            console.log(`%c[KERA 3D] Successfully Loaded Model: ${modelPath}`, "color: #38A169; font-weight: bold;");
+                            setupLoadedModel(gltf.scene);
+                            hideLoader();
+                            corsNotice.style.display = 'none';
+                        },
+                        (xhr) => {
+                            if (xhr.lengthComputable) {
+                                const percent = Math.round((xhr.loaded / xhr.total) * 100);
+                                loaderStatus.innerText = `تحميل المجسم 3D... ${percent}%`;
+                            }
+                        },
+                        (error) => {
+                            console.log(`[KERA 3D] File ${modelPath} fetch restricted. Trying next...`);
+                            currentTry++;
+                            tryLoadNext();
+                        }
+                    );
+                } catch(err) {
+                    currentTry++;
+                    tryLoadNext();
+                }
+            }
+
+            tryLoadNext();
+        }
+
+        function disposeMaterialTextures(material) {
+            // Dispose all texture maps attached to a material
+            const textureKeys = [
+                'map', 'normalMap', 'roughnessMap', 'metalnessMap',
+                'aoMap', 'emissiveMap', 'displacementMap', 'alphaMap',
+                'envMap', 'lightMap', 'bumpMap', 'specularMap'
+            ];
+            textureKeys.forEach(key => {
+                if (material[key] && material[key].isTexture) {
+                    material[key].dispose();
+                }
+            });
+        }
+
+        function disposeOldModel() {
+            if (!loadedModel) return;
+
+            // Dispose cloned materials stored in originalMaterialMap first
+            originalMaterialMap.forEach((mat, mesh) => {
+                if (Array.isArray(mat)) {
+                    mat.forEach(m => { disposeMaterialTextures(m); m.dispose(); });
+                } else {
+                    disposeMaterialTextures(mat);
+                    mat.dispose();
+                }
+            });
+
+            // Dispose geometries and current materials on meshes to free GPU memory
+            loadedModel.traverse((child) => {
+                if (child.isMesh) {
+                    if (child.geometry) child.geometry.dispose();
+                    if (child.material) {
+                        if (Array.isArray(child.material)) {
+                            child.material.forEach(m => { disposeMaterialTextures(m); m.dispose(); });
+                        } else {
+                            disposeMaterialTextures(child.material);
+                            child.material.dispose();
+                        }
+                    }
+                }
+            });
+            scene.remove(loadedModel);
+            originalMaterialMap.clear();
+            highlightedMesh = null;
+            // Note: blob URL cleanup is handled in loadLocalFile, not here,
+            // to avoid a race condition where currentObjectURL has already been updated.
+        }
+
+        function setupLoadedModel(gltfScene) {
+            disposeOldModel();
+
+            loadedModel = gltfScene;
+
+            // Step 1: Calculate bounding box of the raw model
+            const box = new THREE.Box3().setFromObject(loadedModel);
+            const center = box.getCenter(new THREE.Vector3());
+            const size = box.getSize(new THREE.Vector3());
+
+            // Step 2: Center the model at world origin (fix: use simple subtraction)
+            loadedModel.position.set(-center.x, -center.y, -center.z);
+
+            // Step 3: Scale the model to a normalized size
+            const maxDim = Math.max(size.x, size.y, size.z);
+            if (maxDim > 0) {
+                const scale = 10 / maxDim;
+                loadedModel.scale.set(scale, scale, scale);
+            }
+
+            // Step 4: Add to scene and update matrices
+            scene.add(loadedModel);
+            loadedModel.updateMatrixWorld(true);
+
+            // Step 5: Recalculate bounding box AFTER centering + scaling
+            const finalBox = new THREE.Box3().setFromObject(loadedModel);
+            const finalCenter = finalBox.getCenter(new THREE.Vector3());
+            const finalSize = finalBox.getSize(new THREE.Vector3());
+
+            // Step 6: Set orbit target to the actual center of the transformed model
+            controls.target.copy(finalCenter);
+
+            // Step 7: Position camera based on actual model size
+            const maxFinalDim = Math.max(finalSize.x, finalSize.y, finalSize.z);
+            const fov = camera.fov * (Math.PI / 180);
+            let cameraDistance = (maxFinalDim / 2) / Math.tan(fov / 2);
+            cameraDistance *= 1.6; // padding for comfortable view
+
+            camera.position.set(
+                finalCenter.x,
+                finalCenter.y + maxFinalDim * 0.3,
+                finalCenter.z + cameraDistance
+            );
+            controls.update();
+
+            // Save default view parameters for reset button
+            defaultCameraPosition = camera.position.clone();
+            defaultCameraTarget = controls.target.clone();
+
+            // Step 8: Store original materials
+            loadedModel.traverse((child) => {
+                if (child.isMesh) {
+                    if (Array.isArray(child.material)) {
+                        originalMaterialMap.set(child, child.material.map(m => m.clone()));
+                    } else {
+                        originalMaterialMap.set(child, child.material.clone());
+                    }
+                    child.castShadow = true;
+                    child.receiveShadow = true;
+                }
+            });
+
+            console.log(`%c[KERA 3D] Model centered at (${finalCenter.x.toFixed(2)}, ${finalCenter.y.toFixed(2)}, ${finalCenter.z.toFixed(2)}) | Size: ${maxFinalDim.toFixed(2)}`, "color: #0F4C81;");
+        }
+
+        function hideLoader() {
+            loaderScreen.style.opacity = '0';
+            setTimeout(() => {
+                loaderScreen.style.pointerEvents = 'none';
+            }, 400);
+        }
+
+        // Procedural 3D Skin Layer Fallback (Renders instantly if GLB file fetch is blocked by browser CORS)
+        function createProceduralSkinModel() {
+            disposeOldModel();
+
+            loadedModel = new THREE.Group();
+            loadedModel.name = "ProceduralSkinAnatomy";
+
+            // 1. Epidermis Mesh
+            const epiGeo = new THREE.BoxGeometry(10, 0.8, 8);
+            const epiMat = new THREE.MeshStandardMaterial({ color: 0xF6AD55, roughness: 0.4, name: "Epidermis_Mat" });
+            const epidermis = new THREE.Mesh(epiGeo, epiMat);
+            epidermis.name = "Epidermis";
+            epidermis.position.y = 3.6;
+            loadedModel.add(epidermis);
+
+            // 2. Dermis Mesh
+            const dermGeo = new THREE.BoxGeometry(10, 3, 8);
+            const dermMat = new THREE.MeshStandardMaterial({ color: 0xFC8181, roughness: 0.6, name: "Dermis_Mat" });
+            const dermis = new THREE.Mesh(dermGeo, dermMat);
+            dermis.name = "Dermis";
+            dermis.position.y = 1.7;
+            loadedModel.add(dermis);
+
+            // 3. Hair Follicle & Shaft Mesh
+            const hairGeo = new THREE.CylinderGeometry(0.15, 0.35, 4.5, 16);
+            const hairMat = new THREE.MeshStandardMaterial({ color: 0x2D3748, roughness: 0.3, name: "Hair_Mat" });
+            const hair = new THREE.Mesh(hairGeo, hairMat);
+            hair.name = "Hair_Follicle";
+            hair.position.set(0, 2.2, 0);
+            hair.rotation.z = -0.15;
+            loadedModel.add(hair);
+
+            // 4. Arrector Pili Muscle Mesh (Diagonal Red Muscle Strip attached to follicle)
+            const muscleGeo = new THREE.CylinderGeometry(0.08, 0.12, 3.2, 12);
+            const muscleMat = new THREE.MeshStandardMaterial({ color: 0xC53030, roughness: 0.5, name: "Arrector_Pili_Mat" });
+            const arrectorMuscle = new THREE.Mesh(muscleGeo, muscleMat);
+            arrectorMuscle.name = "Arrector_Pili_Muscle";
+            arrectorMuscle.position.set(-0.8, 1.8, 0.1);
+            arrectorMuscle.rotation.z = 0.45;
+            loadedModel.add(arrectorMuscle);
+
+            // 5. Sebaceous Oil Gland Mesh (Yellow Gland Lobes attached to upper follicle)
+            const glandGeo = new THREE.SphereGeometry(0.55, 16, 16);
+            const glandMat = new THREE.MeshStandardMaterial({ color: 0xECC94B, roughness: 0.4, name: "Sebaceous_Gland_Mat" });
+            const sebaceousGland = new THREE.Mesh(glandGeo, glandMat);
+            sebaceousGland.name = "Sebaceous_Gland";
+            sebaceousGland.position.set(0.65, 2.6, 0.1);
+            loadedModel.add(sebaceousGland);
+
+            // 6. Sweat Gland & Secretory Coil (Pink Coiled Torus in lower dermis)
+            const sweatGeo = new THREE.TorusKnotGeometry(0.4, 0.1, 32, 8);
+            const sweatMat = new THREE.MeshStandardMaterial({ color: 0xED64A6, roughness: 0.5, name: "Sweat_Gland_Mat" });
+            const sweatGland = new THREE.Mesh(sweatGeo, sweatMat);
+            sweatGland.name = "Sweat_Gland";
+            sweatGland.position.set(1.8, 1.0, -0.5);
+            loadedModel.add(sweatGland);
+
+            // 7. Vascular Vein Mesh (Red Blood Vessel Torus)
+            const veinGeo = new THREE.TorusGeometry(2.2, 0.16, 12, 32);
+            const veinMat = new THREE.MeshStandardMaterial({ color: 0xE53E3E, roughness: 0.5, name: "Vein_Mat" });
+            const vein = new THREE.Mesh(veinGeo, veinMat);
+            vein.name = "Vascular_Vein";
+            vein.position.set(0, 1.1, 0);
+            vein.rotation.x = Math.PI / 2;
+            loadedModel.add(vein);
+
+            // 8. Subcutaneous Fat Layer Mesh
+            const fatGeo = new THREE.BoxGeometry(10, 2, 8);
+            const fatMat = new THREE.MeshStandardMaterial({ color: 0xF6E05E, roughness: 0.7, name: "Fat_Mat" });
+            const fat = new THREE.Mesh(fatGeo, fatMat);
+            fat.name = "Subcutaneous_Fat";
+            fat.position.y = -0.8;
+            loadedModel.add(fat);
+
+            loadedModel.traverse((child) => {
+                if (child.isMesh) {
+                    originalMaterialMap.set(child, child.material.clone());
+                }
+            });
+
+            scene.add(loadedModel);
+        }
+
+        /* ==========================================================================
+           3. INTERACTION & RAYCASTING CLICK EVENTS
+           ========================================================================== */
+        function onCanvasMouseMove(event) {
+            // Throttle raycasting to ~30fps for performance
+            if (mouseMoveThrottled) return;
+            mouseMoveThrottled = true;
+            requestAnimationFrame(() => { mouseMoveThrottled = false; });
+
+            const rect = canvas.getBoundingClientRect();
+            mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(scene.children, true)
+                .filter(hit => hit.object.isMesh && hit.object.visible);
+
+            if (intersects.length > 0) {
+                container.style.cursor = 'pointer';
+            } else {
+                container.style.cursor = 'grab';
+            }
+        }
+
+        function onCanvasClick(event) {
+            const rect = canvas.getBoundingClientRect();
+            mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(scene.children, true)
+                .filter(hit => hit.object.isMesh && hit.object.visible);
+
+            if (intersects.length > 0) {
+                // Remove X-Ray priority to ensure we strictly hit what is visibly in front of the camera
+                handleMeshClick(intersects[0].object);
+            }
+        }
+
+        // Mobile touch support - record start position
+        function onCanvasTouchStart(event) {
+            if (event.touches.length === 1) {
+                touchStartPos = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+                touchStartTime = Date.now();
+            } else {
+                touchStartPos = null; // Multi-touch = pinch/zoom, not a tap
+            }
+        }
+
+        function onCanvasTouchEnd(event) {
+            // Only fire if it was a short tap without significant movement
+            if (!touchStartPos) return;
+            if (event.changedTouches.length === 0) return;
+
+            const touch = event.changedTouches[0];
+            const dx = touch.clientX - touchStartPos.x;
+            const dy = touch.clientY - touchStartPos.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            const elapsed = Date.now() - touchStartTime;
+
+            // Ignore if dragged > 15px or held > 300ms (it's a pan/rotate, not a tap)
+            if (dist > 15 || elapsed > 300) {
+                touchStartPos = null;
+                return;
+            }
+            touchStartPos = null;
+
+            event.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            mouse.x = ((touch.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((touch.clientY - rect.top) / rect.height) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(scene.children, true)
+                .filter(hit => hit.object.isMesh && hit.object.visible);
+
+            if (intersects.length > 0) {
+                handleMeshClick(intersects[0].object);
+            }
+        }
+
+        function handleMeshClick(mesh) {
+            // Skip if clicking the same mesh again
+            if (highlightedMesh === mesh) return;
+
+            const meshName = mesh.name || "";
+            const parentName = mesh.parent ? mesh.parent.name || "" : "";
+            let materialName = "";
+            if (mesh.material) {
+                materialName = Array.isArray(mesh.material)
+                    ? mesh.material.map(m => m.name || '').join(' ')
+                    : (mesh.material.name || '');
+            }
+
+            // CRITICAL FIX: We ONLY use meshName for the search key to avoid collisions!
+            // Do NOT include materialName because many different meshes share the same material 
+            // (e.g. Dermis, Sebaceous Gland, and Sweat Gland all share "Extract8" or "PM3D_Cube3D5_945" materials).
+            const searchKey = meshName;
+
+            console.log(`%c[KERA 3D Click Event] Node: "${meshName}" | Parent: "${parentName}" | Material: "${materialName}"`, 
+                        "background: #0F4C81; color: #FFF; padding: 4px 8px; border-radius: 4px; font-weight: bold;");
+
+            document.getElementById('console-node-name').innerText = `Node: "${meshName || parentName}" (${materialName || 'Mesh'})`;
+
+            // Auto-hide the hint overlay after first click
+            const hintOverlay = document.querySelector('.kera-hint-overlay');
+            if (hintOverlay) {
+                hintOverlay.style.transition = 'opacity 0.4s ease';
+                hintOverlay.style.opacity = '0';
+                setTimeout(() => { hintOverlay.style.display = 'none'; }, 400);
+            }
+
+            highlightMesh(mesh);
+
+            const data = getDictionaryEntry(searchKey);
+            renderDrawerInfo(data, meshName || parentName || "Anatomical_Node");
+        }
+
+        function highlightMesh(mesh) {
+            // Restore previous highlighted mesh
+            if (highlightedMesh && originalMaterialMap.has(highlightedMesh)) {
+                const orig = originalMaterialMap.get(highlightedMesh);
+                if (Array.isArray(orig)) {
+                    highlightedMesh.material = orig.map(m => m.clone());
+                } else {
+                    highlightedMesh.material = orig.clone();
+                }
+            }
+
+            highlightedMesh = mesh;
+
+            // Apply highlight - handle both single and multi-material
+            if (Array.isArray(mesh.material)) {
+                mesh.material = mesh.material.map(mat => {
+                    const hMat = mat.clone();
+                    if (hMat.emissive) {
+                        hMat.emissive.setHex(0x0F4C81);
+                        hMat.emissiveIntensity = 0.4;
+                    }
+                    return hMat;
+                });
+            } else {
+                const highlightMat = mesh.material.clone();
+                if (highlightMat.emissive) {
+                    highlightMat.emissive.setHex(0x0F4C81);
+                    highlightMat.emissiveIntensity = 0.4;
+                }
+                mesh.material = highlightMat;
+            }
+        }
+
+        /* ==========================================================================
+           4. MODAL DRAWER UI CONTROLLER
+           ========================================================================== */
+        const drawer = document.getElementById('kera-drawer');
+        const drawerBackdrop = document.getElementById('kera-drawer-backdrop');
+
+        function openDrawer() {
+            drawer.classList.add('active');
+            drawer.setAttribute('aria-hidden', 'false');
+            drawerBackdrop.classList.add('active');
+        }
+
+        function closeDrawer() {
+            drawer.classList.remove('active');
+            drawer.setAttribute('aria-hidden', 'true');
+            drawerBackdrop.classList.remove('active');
+            if (highlightedMesh && originalMaterialMap.has(highlightedMesh)) {
+                const orig = originalMaterialMap.get(highlightedMesh);
+                if (Array.isArray(orig)) {
+                    highlightedMesh.material = orig.map(m => m.clone());
+                } else {
+                    highlightedMesh.material = orig.clone();
+                }
+                highlightedMesh = null;
+            }
+        }
+
+        function renderDrawerInfo(data, rawNodeId) {
+            document.getElementById('part-category').innerText = data.category;
+            document.getElementById('part-title-ar').innerHTML = (data.icon ? `<span class="kera-tissue-icon">${data.icon}</span>` : '') + data.titleAr;
+            document.getElementById('part-title-en').innerText = data.titleEn;
+            // Render function text with line breaks preserved
+            document.getElementById('part-function').innerHTML = data.functionAr.replace(/\n/g, '<br>');
+            document.getElementById('raw-node-id').innerText = `ID: ${rawNodeId}`;
+
+            const chromoContainer = document.getElementById('part-chromophore-container');
+            if (data.chromophore) {
+                document.getElementById('part-chromophore').innerText = data.chromophore;
+                chromoContainer.style.display = 'flex';
+            } else {
+                chromoContainer.style.display = 'none';
+            }
+
+            const depthContainer = document.getElementById('part-depth-container');
+            if (data.depth) {
+                document.getElementById('part-depth').innerText = `العمق التشريحي: ${data.depth}`;
+                depthContainer.style.display = 'inline-flex';
+            } else {
+                depthContainer.style.display = 'none';
+            }
+
+            const indicationsSec = document.getElementById('indications-section');
+            if (data.clinicalIndications) {
+                document.getElementById('part-indications').innerText = data.clinicalIndications;
+                indicationsSec.style.display = 'block';
+            } else {
+                indicationsSec.style.display = 'none';
+            }
+
+            const coolingSec = document.getElementById('cooling-section');
+            if (data.coolingProtocol) {
+                document.getElementById('part-cooling').innerText = data.coolingProtocol;
+                coolingSec.style.display = 'block';
+            } else {
+                coolingSec.style.display = 'none';
+            }
+
+            const laserContainer = document.getElementById('laser-list-container');
+            laserContainer.innerHTML = '';
+
+            data.lasers.forEach((laser, index) => {
+                const card = document.createElement('div');
+                card.className = 'kera-laser-card';
+                card.innerHTML = `
+                    <div class="kera-laser-top">
+                        <span class="kera-laser-name"><span class="kera-laser-index">${index + 1}</span>${laser.name}</span>
+                        <span class="kera-wavelength-badge">${laser.wavelength}</span>
+                    </div>
+                    <div class="kera-laser-desc">${laser.description}</div>
+                `;
+                laserContainer.appendChild(card);
+            });
+
+            // Scroll drawer body to top when opening
+            const drawerBody = document.querySelector('.kera-drawer-body');
+            if (drawerBody) drawerBody.scrollTop = 0;
+
+            openDrawer();
+        }
+
+        document.getElementById('btn-close-drawer').addEventListener('click', closeDrawer);
+        drawerBackdrop.addEventListener('click', closeDrawer);
+
+        function copyNodeId() {
+            const text = document.getElementById('raw-node-id').innerText.replace('ID: ', '');
+            // Clipboard API with fallback for non-HTTPS / file:// contexts
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showCopyFeedback();
+                }).catch(() => {
+                    fallbackCopyText(text);
+                });
+            } else {
+                fallbackCopyText(text);
+            }
+        }
+
+        function fallbackCopyText(text) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            textArea.style.top = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showCopyFeedback();
+            } catch (err) {
+                console.warn('[KERA] Copy failed:', err);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function showCopyFeedback() {
+            const btn = document.getElementById('btn-copy-node');
+            btn.innerText = 'تم النسخ!';
+            setTimeout(() => btn.innerText = 'نسخ الاسم', 2000);
+        }
+
+        /* ==========================================================================
+           5. DRAG & DROP & FILE SELECTION LOGIC (BYPASSES BROWSER CORS)
+           ========================================================================== */
+        function setupDragAndDrop() {
+            const dropZone = document.getElementById('drop-zone');
+            const app = document.getElementById('app-container');
+
+            // Use dragCounter to fix the child-element dragleave issue
+            app.addEventListener('dragenter', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dragCounter++;
+                dropZone.classList.add('drag-over');
+            }, false);
+
+            app.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+            }, false);
+
+            app.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dragCounter--;
+                if (dragCounter <= 0) {
+                    dragCounter = 0;
+                    dropZone.classList.remove('drag-over');
+                }
+            }, false);
+
+            app.addEventListener('drop', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dragCounter = 0;
+                dropZone.classList.remove('drag-over');
+                const files = e.dataTransfer.files;
+                if (files.length > 0 && (files[0].name.endsWith('.glb') || files[0].name.endsWith('.gltf'))) {
+                    loadLocalFile(files[0]);
+                }
+            }, false);
+        }
+
+        function loadLocalFile(file) {
+            // Store old URL for cleanup BEFORE creating new one
+            previousObjectURL = currentObjectURL;
+            currentObjectURL = URL.createObjectURL(file);
+            console.log(`[KERA Upload] Bypassing CORS with local ObjectURL for file: ${file.name}`);
+            // Revoke the PREVIOUS blob URL safely (the old model will be disposed in setupLoadedModel → disposeOldModel)
+            if (previousObjectURL) {
+                URL.revokeObjectURL(previousObjectURL);
+                previousObjectURL = null;
+            }
+            loadModel(currentObjectURL);
+        }
+
+        const fileInput = document.getElementById('kera-file-input');
+        document.getElementById('btn-upload-glb').addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                loadLocalFile(e.target.files[0]);
+            }
+            // Reset input value so re-selecting the same file triggers change event
+            fileInput.value = '';
+        });
+
+        let defaultCameraPosition = new THREE.Vector3(0, 6, 16);
+        let defaultCameraTarget = new THREE.Vector3(0, 0, 0);
+
+        document.getElementById('btn-reset-view').addEventListener('click', () => {
+            // Smooth animated camera reset to model-specific default
+            const startPos = camera.position.clone();
+            const endPos = defaultCameraPosition;
+            const startTarget = controls.target.clone();
+            const endTarget = defaultCameraTarget;
+            let t = 0;
+            const duration = 600; // ms
+            const startTime = Date.now();
+
+            function animateReset() {
+                t = Math.min((Date.now() - startTime) / duration, 1);
+                // Ease-out cubic
+                const ease = 1 - Math.pow(1 - t, 3);
+                camera.position.lerpVectors(startPos, endPos, ease);
+                controls.target.lerpVectors(startTarget, endTarget, ease);
+                controls.update();
+                if (t < 1) requestAnimationFrame(animateReset);
+            }
+            animateReset();
+        });
+
+        let autoRotate = false;
+        document.getElementById('btn-toggle-rotate').addEventListener('click', (e) => {
+            autoRotate = !autoRotate;
+            controls.autoRotate = autoRotate;
+            controls.autoRotateSpeed = 1.2;
+            e.currentTarget.style.borderColor = autoRotate ? 'var(--brand-primary)' : 'var(--border-color)';
+            e.currentTarget.style.color = autoRotate ? 'var(--brand-primary)' : '';
+        });
+
+        function onWindowResize() {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('DOMContentLoaded', init3D);
+    </script>
+</body>
+</html>
